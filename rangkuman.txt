@@ -1,0 +1,153 @@
+RANGKUMAN PROYEK
+APLIKASI ABSENSI KANTOR
+======================
+
+TUJUAN PROYEK
+-------------
+Membangun aplikasi absensi untuk kebutuhan kantoran dengan pendekatan backend-first,
+aman, scalable, dan siap dikembangkan ke production.
+
+Target pengguna:
+- Employee (Karyawan)
+- Admin (HR)
+
+Aturan utama:
+- 1 user hanya boleh 1 absensi per hari
+- Status absensi dihitung oleh backend
+- Timezone: Asia/Jakarta
+
+
+KONSEP & FITUR MVP
+------------------
+Fitur utama:
+- Login
+- Check-in
+- Check-out
+- Riwayat absensi user
+- Rekap absensi admin
+
+Status absensi:
+- HADIR
+- TELAT
+- TIDAK_HADIR
+
+
+API DESIGN (SUDAH DIRANCANG)
+---------------------------
+Endpoint utama:
+- POST /auth/login
+- POST /attendance/check-in
+- POST /attendance/check-out
+- GET  /attendance/me
+- GET  /admin/attendance
+- GET  /admin/attendance/export
+
+Standar response:
+- Success dan error konsisten
+- Error code terdefinisi (ALREADY_CHECKED_IN, NOT_CHECKED_IN, dll)
+
+
+DATABASE DESIGN
+---------------
+Database: PostgreSQL
+
+Tabel users:
+- id (UUID)
+- name
+- email (unique)
+- password (hashed)
+- role (ADMIN, EMPLOYEE)
+- department
+- created_at
+
+Tabel attendance:
+- id (UUID)
+- user_id (FK)
+- date
+- check_in_time
+- check_out_time
+- status
+- created_at
+
+Constraint penting:
+- UNIQUE (user_id, date) → mencegah dobel absensi
+
+
+SQL SCHEMA
+----------
+- Extension: pgcrypto
+- ENUM:
+  - user_role (ADMIN, EMPLOYEE)
+  - attendance_status (HADIR, TELAT, TIDAK_HADIR)
+- Index untuk performance
+- Dummy data admin & employee sudah ditest
+- Constraint database berjalan dengan baik
+
+
+INFRA & ENVIRONMENT
+-------------------
+OS & Tools:
+- Windows
+- WSL (Ubuntu)
+- Docker Desktop
+- PostgreSQL via Docker
+
+Status:
+- Docker running
+- PostgreSQL container aktif
+- Bisa akses database via psql
+
+
+BACKEND NODE.JS
+---------------
+Tech stack:
+- Node.js (via nvm di WSL)
+- Express
+- pg
+- dotenv
+
+File utama:
+- src/db.js       → koneksi PostgreSQL
+- src/index.js    → Express app
+
+Endpoint test:
+- GET /health
+  - Server hidup
+  - Database terkoneksi
+
+
+WORKFLOW CODE EDITOR
+--------------------
+Editor:
+- Antigravity (jalan di Windows)
+
+Runtime:
+- Node.js, Docker, PostgreSQL di WSL
+
+Aturan workflow:
+- Source code disimpan di filesystem WSL:
+  /home/<user>/absensi-karyawan/backend
+- Antigravity membuka folder via:
+  \\wsl$\Ubuntu\home\<user>\absensi-karyawan\backend
+- Server selalu dijalankan dari terminal WSL
+
+
+STATUS TERKINI
+--------------
+- Database siap
+- Schema aman
+- Backend terhubung ke database
+- Workflow editor stabil
+
+BELUM:
+- Implementasi Auth (JWT)
+- Endpoint absensi (check-in / check-out)
+
+
+NEXT STEP YANG DIREKOMENDASIKAN
+-------------------------------
+1. Implement Auth (login + bcrypt + JWT)
+2. Middleware auth & role
+3. Endpoint check-in
+4. Endpoint check-out
+5. Rekap & export absensi admin
