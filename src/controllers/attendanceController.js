@@ -3,7 +3,12 @@ const pool = require('../db');
 
 const checkIn = async (req, res) => {
     const userId = req.user.id;
-    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    // Use local date for Indonesia (WIB/UTC+7) to fix early morning check-in issue
+    const now = new Date();
+    // Manual adjustment for Jakarta Time (UTC+7)
+    // This is simple & works without extra libraries like moment-timezone
+    const jakartaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+    const today = jakartaTime.toISOString().slice(0, 10); // YYYY-MM-DD based on WIB
 
     try {
         // Check if checks in already exists for today
@@ -45,7 +50,10 @@ const checkIn = async (req, res) => {
 
 const checkOut = async (req, res) => {
     const userId = req.user.id;
-    const today = new Date().toISOString().slice(0, 10);
+    // Use local date for Indonesia (WIB/UTC+7)
+    const now = new Date();
+    const jakartaTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+    const today = jakartaTime.toISOString().slice(0, 10);
 
     try {
         // Find today's attendance
